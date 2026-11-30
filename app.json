@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Timón",
+    "slug": "tareas-app",
+    "scheme": "tareas",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B0D12"
+        }
+      ]
+    ],
+    "backgroundColor": "#0B0D12"
+  }
+}
