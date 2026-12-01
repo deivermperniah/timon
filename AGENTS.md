@@ -19,9 +19,15 @@
 
 ## Estructura
 
-- `app/`: rutas de Expo Router. `_layout.js` (Stack raíz, fuentes y protección de sesión), `login.js`, `(tabs)/` (Hoy, Generales, Proyectos, Ajustes), `proyecto/[id].js` (detalle con Lista/Kanban), `proyecto/editar.js` y `tarea/[id].js`.
-- `components/`: `TaskItem` y UI reutilizable (`ActionSheet`, `DatePicker`, `DialogProvider`, `FormScreen`, `ListSection`, `ScreenHeader`, `StateMessage`, `TagInput`, `TabScreen`, `ui.js`).
-- `lib/`: `api.js` (punto de entrada único de datos), `apiFirebase.js` (consultas a Firestore), `auth.js`/`authClient.js`/`firebaseAuth*.js` (sesión), `firebase.js`, `config.js`, `useData.js`, `taskActions.js`, `dates.js`, `format.js`, `dialogs.js`, `theme.js`, `layout.js` y `util.js`.
+- Alias `@/*` → `src/*` (`jsconfig.json`).
+- `src/app/`: rutas de Expo Router. `_layout.js` (Stack raíz, fuentes y protección de sesión), `login.js`, `(tabs)/` (Hoy, Generales, Proyectos, Ajustes), `proyecto/[id].js` (detalle con Lista/Kanban), `proyecto/editar.js` y `tarea/[id].js`.
+- `src/components/ui/`: primitivos (`index.js` con Button, Field, Chips, Segmented, Fab…; `ActionSheet`, `DatePicker`, `StateMessage`, `TagInput`).
+- `src/components/`: piezas de pantalla reutilizables (`DetailHeader`, `DialogProvider`, `FormScreen`, `ListSection`, `ScreenHeader`, `TabScreen`).
+- `src/features/auth/`: `auth.js` (`AuthProvider`/`useAuth`) y `authClient.js` (login, registro, salir).
+- `src/features/projects/api.js`: proyectos y secciones en Firestore.
+- `src/features/tasks/`: `api.js` (estados y tareas en Firestore), `taskActions.js` y `components/TaskItem`.
+- `src/lib/`: `api.js` (punto de entrada único de datos; re-exporta `features/projects/api` y `features/tasks/api`), `firestore.js` (helpers de colecciones del usuario), `firebase.js`, `firebaseAuth*.js` (persistencia de sesión), `useData.js`, `dates.js`, `format.js`, `dialogs.js`, `layout.js` y `util.js`.
+- `src/constants/`: `theme.js` y `config.js`.
 - `firestore.rules`: reglas de seguridad; cada usuario solo accede a `users/{su uid}/...`.
 - `.env`: credenciales de Firebase (`EXPO_PUBLIC_FIREBASE_*`); nunca se commitea (ver `.env.example`).
 
