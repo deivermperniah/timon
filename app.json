@@ -5,6 +5,7 @@
     "scheme": "tareas",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./assets/icons/icon.png",
     "userInterfaceStyle": "dark",
     "plugins": [
       "expo-router",
@@ -12,10 +13,21 @@
       [
         "expo-splash-screen",
         {
+          "image": "./assets/icons/splash-icon.png",
+          "imageWidth": 200,
           "backgroundColor": "#0B0D12"
         }
       ]
     ],
-    "backgroundColor": "#0B0D12"
+    "backgroundColor": "#0B0D12",
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icons/adaptive-icon.png",
+        "backgroundColor": "#0B0D12"
+      }
+    },
+    "web": {
+      "favicon": "./assets/icons/favicon.png"
+    }
   }
 }
