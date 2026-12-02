@@ -6,14 +6,14 @@
 - No modifiques estilos, layout ni estructura visual si no se pidió.
 - No agregues comentarios ni documentación dentro del código salvo que se pida.
 - Si hay dudas sobre el alcance, pregunta antes de tocar código adicional.
-- No repitas código: antes de crear algo, busca si ya existe en `components/` o `lib/` y reutilízalo.
+- No repitas código: antes de crear algo, busca si ya existe en `src/components/`, `src/features/` o `src/lib/` y reutilízalo.
 - Nada de lógica compleja: prefiere la solución más simple que funcione.
 
 ## Stack
 
 - App móvil: React Native + Expo SDK 58 + Expo Router, JavaScript (sin TypeScript).
 - Backend: Firebase (Authentication con correo/contraseña + Firestore), sin servidor propio.
-- Sesión: `@react-native-async-storage/async-storage` en Android/iOS; persistencia del navegador en web (`lib/firebaseAuth.js` y `lib/firebaseAuth.native.js`).
+- Sesión: `@react-native-async-storage/async-storage` en Android/iOS; persistencia del navegador en web (`src/lib/firebaseAuth.js` y `src/lib/firebaseAuth.native.js`).
 - UI: componentes propios, iconos `@expo/vector-icons`, fuente Inter (`@expo-google-fonts/inter`).
 - Gestor de paquetes: npm.
 
@@ -34,10 +34,10 @@
 ## Convenciones
 
 - Los datos de cada usuario viven en `users/{uid}/{statuses|projects|sections|tasks}`.
-- Las pantallas no llaman a Firestore directamente: usan `lib/api.js`/`lib/apiFirebase.js` y el hook `useData` (recarga al ganar foco).
+- Las pantallas no llaman a Firestore directamente: usan `src/lib/api.js` (que re-exporta `features/projects/api` y `features/tasks/api`) y el hook `useData` (recarga al ganar foco).
 - `completed_at` se marca o se limpia desde la app al pasar una tarea a un estado finalizado.
 - Los estados por defecto (Sin iniciar, En proceso, Finalizado) se crean la primera vez que el usuario entra.
-- Colores, tipografía y medidas salen siempre de `lib/theme.js` (`COLORS`); no usar valores sueltos.
+- Colores, tipografía y medidas salen siempre de `src/constants/theme.js` (`COLORS`); no usar valores sueltos.
 - Tema oscuro fijo (`userInterfaceStyle: dark`, fondo `#0B0D12`).
 - Textos de la interfaz en español; mantener el estilo de nombres existente (pantallas en español, utilidades en inglés).
 - No agregar dependencias ni TypeScript salvo que se pida.

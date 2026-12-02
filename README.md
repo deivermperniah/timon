@@ -1,4 +1,4 @@
-# Tareas — app móvil de tareas y proyectos
+# Timón — app móvil de tareas y proyectos
 
 React Native + Expo (SDK 58) + Expo Router + Firebase (Auth + Firestore). Sin anuncios.
 
@@ -7,7 +7,8 @@ React Native + Expo (SDK 58) + Expo Router + Firebase (Auth + Firestore). Sin an
 - **Generales**: tareas sueltas que no pertenecen a ningún proyecto
 - **Proyectos**: con secciones (Frontend, Backend, Base de datos…) y vista **Lista** o **Kanban** por estado
 - Tareas con estado, prioridad (alta/media/baja), fecha límite, proyecto y sección
-- Estados personalizables por usuario (por defecto: Sin iniciar, En proceso, Finalizado)
+- Estados por usuario: Sin iniciar, En proceso, Finalizado
+- **Ajustes**: cerrar sesión y versión de la app
 - Login con correo y contraseña
 
 ## Puesta en marcha
@@ -31,26 +32,31 @@ Los estados por defecto (Sin iniciar, En proceso, Finalizado) se crean la primer
 
 ## Estructura
 ```
-app/
-  _layout.js            Stack raíz + protección de sesión
-  login.js              Inicio de sesión / registro
-  (tabs)/index.js       Hoy
-  (tabs)/generales.js   Tareas generales
-  (tabs)/proyectos.js   Lista de proyectos
-  proyecto/[id].js      Detalle: secciones, lista / kanban
-  proyecto/editar.js    Crear / editar proyecto
-  tarea/[id].js         Crear (/tarea/nueva) / editar tarea
-components/             TaskItem y componentes de UI
-lib/api.js              Punto de entrada de datos
-lib/apiFirebase.js      Consultas a Firestore
-lib/authClient.js       Login / registro / salir
-firestore.rules         Reglas de seguridad de Firestore
+src/
+  app/                    Rutas (Expo Router)
+    _layout.js            Stack raíz + protección de sesión
+    login.js              Inicio de sesión / registro
+    (tabs)/index.js       Hoy
+    (tabs)/generales.js   Tareas generales
+    (tabs)/proyectos.js   Lista de proyectos
+    (tabs)/ajustes.js     Cuenta y aplicación
+    proyecto/[id].js      Detalle: secciones, lista / kanban
+    proyecto/editar.js    Crear / editar proyecto
+    tarea/[id].js         Crear (/tarea/nueva) / editar tarea
+  components/ui/          Primitivos (botones, campos, chips, selector de fecha…)
+  components/             Cabeceras y contenedores de pantalla
+  features/auth/          Sesión: AuthProvider y login / registro / salir
+  features/projects/      Consultas de proyectos y secciones
+  features/tasks/         Consultas de estados y tareas, TaskItem
+  lib/api.js              Punto de entrada de datos
+  constants/              Tema y configuración de Firebase
+firestore.rules           Reglas de seguridad de Firestore
 ```
 
 ## Gestos
 - Tocar el círculo → marcar/desmarcar como finalizada
 - Mantener presionada una tarea en Kanban → pasa al siguiente estado
-- Mantener presionado el nombre de una sección → eliminarla
+- Botón `⋯` de una sección → renombrarla o eliminarla
 
 ## Siguientes pasos
 - Servidor **MCP** en Node.js (`list_projects`, `list_tasks`, `create_task`, `update_task_status`) para gestionar tareas desde opencode / Claude Code
