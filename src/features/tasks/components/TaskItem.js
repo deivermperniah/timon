@@ -41,11 +41,14 @@ export default function TaskItem({
   onLongPress,
   onChanged,
   showProject = false,
+  showDue = true,
   card = false,
   isLast,
 }) {
   const swipeRef = useRef(null);
   const done = !!task.status?.is_done;
+  // Tarea de proyecto en un estado intermedio (En proceso): círculo a medio llenar
+  const inProgress = !!task.project_id && !!task.status && !done && task.status.position > 0;
   const t0 = today();
   const overdue = !done && task.due_date && task.due_date < t0;
   const dueColor = overdue ? COLORS.danger : task.due_date === t0 && !done ? COLORS.primary : COLORS.textMuted;
@@ -65,14 +68,21 @@ export default function TaskItem({
         hitSlop={10}
         onPress={() => onToggle?.(task)}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: done }}
-        accessibilityLabel={done ? 'Marcar como pendiente' : 'Marcar como finalizada'}
+        accessibilityState={{ checked: done ? true : inProgress ? 'mixed' : false }}
+        accessibilityLabel={
+          task.project_id
+            ? `Cambiar estado: ${task.status?.name ?? ''}`
+            : done
+              ? 'Marcar como pendiente'
+              : 'Marcar como finalizada'
+        }
         style={[
           styles.check,
           { borderColor: priority.color, backgroundColor: alpha(priority.color, 0.1) },
           done && styles.checkDone,
         ]}
       >
+        {inProgress && <View style={[styles.checkHalf, { backgroundColor: priority.color }]} />}
         {done && <Ionicons name="checkmark" size={14} color={COLORS.onPrimary} />}
       </Pressable>
 
@@ -83,9 +93,9 @@ export default function TaskItem({
         <View style={styles.meta}>
           {/* Las tareas generales no usan estados: solo pendiente / hecha */}
           {task.status && !done && task.project_id && <Meta dot={task.status.color}>{task.status.name}</Meta>}
-          {task.due_date && (
+          {showDue && (
             <Meta icon="calendar-clear-outline" color={dueColor}>
-              {formatDue(task.due_date)}
+              {task.due_date ? formatDue(task.due_date) : 'Sin fecha'}
             </Meta>
           )}
           {showProject && task.project && (
@@ -113,6 +123,8 @@ export default function TaskItem({
     <Swipeable
       ref={swipeRef}
       friction={1.5}
+      dragOffsetFromLeft={30}
+      dragOffsetFromRight={-30}
       leftThreshold={SWIPE_DISTANCE * 0.6}
       rightThreshold={SWIPE_DISTANCE * 0.6}
       overshootLeft={false}
@@ -132,7 +144,7 @@ export default function TaskItem({
 export function TaskGroup({ title, color, tasks, count = tasks.length, right, header, emptyText, ...itemProps }) {
   return (
     <View style={styles.group}>
-      {header || <GroupTitle title={title} count={count} color={color} right={right} />}
+      {header || (title && <GroupTitle title={title} count={count} color={color} right={right} />)}
       {tasks.length > 0 ? (
         <View style={listStyles.card}>
           {tasks.map((t, i) => (
@@ -171,6 +183,14 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  checkHalf: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: '50%',
   },
   checkDone: {
     borderColor: COLORS.success,

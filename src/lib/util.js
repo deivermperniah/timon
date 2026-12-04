@@ -34,13 +34,18 @@ export function withRelations(task, statuses, projects) {
   const p = projects.find((x) => x.id === task.project_id);
   return {
     ...task,
-    status: s ? { id: s.id, name: s.name, color: s.color, is_done: s.is_done } : null,
+    status: s ? { id: s.id, name: s.name, color: s.color, is_done: s.is_done, position: s.position } : null,
     project: p ? { id: p.id, name: p.name, color: p.color } : null,
   };
 }
 
-// Alterna entre "primer estado no finalizado" y "estado finalizado"
+// Proyectos: avanza al siguiente estado (y vuelve al primero tras Finalizado).
+// Generales: alterna entre "primer estado no finalizado" y "estado finalizado".
 export function nextToggleStatus(task, statuses) {
+  if (task.project_id) {
+    const idx = statuses.findIndex((s) => s.id === task.status_id);
+    return statuses[(idx + 1) % statuses.length]?.id ?? null;
+  }
   const done = statuses.find((s) => s.is_done);
   const notStarted = statuses.find((s) => !s.is_done);
   return (task.status?.is_done ? notStarted : done)?.id ?? null;
