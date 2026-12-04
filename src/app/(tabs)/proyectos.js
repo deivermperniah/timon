@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 6,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.surfaceAlt,
+    backgroundColor: COLORS.border,
     overflow: 'hidden',
   },
   fill: {
