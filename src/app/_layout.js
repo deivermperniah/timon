@@ -40,6 +40,9 @@ function Guard({ ready }) {
       <Stack.Screen name="proyecto/[id]" />
       <Stack.Screen name="proyecto/editar" options={{ presentation: 'modal' }} />
       <Stack.Screen name="tarea/[id]" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="completadas" />
+      <Stack.Screen name="finalizadas" />
+      <Stack.Screen name="perfil" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }
