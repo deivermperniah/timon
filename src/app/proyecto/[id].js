@@ -12,6 +12,7 @@ import {
   getStatuses,
   toggleTaskDone,
   updateSection,
+  updateTask,
 } from '@/lib/api';
 import { useData } from '@/lib/useData';
 import { confirmAction } from '@/lib/dialogs';
@@ -19,7 +20,8 @@ import { plural } from '@/lib/format';
 import ActionSheet from '@/components/ui/ActionSheet';
 import DetailHeader from '@/components/DetailHeader';
 import { HeaderTitleSkeleton, ProjectDetailSkeleton } from '@/components/Skeletons';
-import TaskItem, { TaskGroup } from '@/features/tasks/components/TaskItem';
+import { TaskGroup } from '@/features/tasks/components/TaskItem';
+import KanbanBoard from '@/features/tasks/components/KanbanBoard';
 import { Fab, IconButton, InlineEdit, Segmented } from '@/components/ui';
 import { COLORS, FONT, FONT_SIZE, RADIUS, SPACING } from '@/constants/theme';
 import { contentWidth } from '@/lib/layout';
@@ -68,6 +70,12 @@ export default function ProyectoDetalle() {
   const onToggle = async (task) => {
     await toggleTaskDone(task, statuses);
     reload();
+  };
+
+  // Kanban: soltar una tarjeta en otra columna cambia su estado
+  const moveTask = async (task, statusId) => {
+    await updateTask(task.id, { status_id: statusId });
+    await reload();
   };
 
   const addSection = async (name) => {
@@ -178,26 +186,7 @@ export default function ProyectoDetalle() {
           </View>
         </ScrollView>
       ) : (
-        <ScrollView horizontal contentContainerStyle={styles.board} showsHorizontalScrollIndicator={false}>
-          {statuses.map((status) => {
-            const list = tasks.filter((t) => t.status_id === status.id);
-            return (
-              <View key={status.id} style={styles.column}>
-                <View style={styles.columnHeader}>
-                  <View style={[styles.dot, { backgroundColor: status.color }]} />
-                  <Text style={styles.columnTitle}>{status.name}</Text>
-                  <Text style={styles.columnCount}>{list.length}</Text>
-                </View>
-                <ScrollView contentContainerStyle={styles.columnBody} showsVerticalScrollIndicator={false}>
-                  {list.map((t) => (
-                    <TaskItem key={t.id} task={t} card onToggle={onToggle} onLongPress={onToggle} />
-                  ))}
-                  {list.length === 0 && <Text style={styles.columnEmpty}>Sin tareas</Text>}
-                </ScrollView>
-              </View>
-            );
-          })}
-        </ScrollView>
+        <KanbanBoard statuses={statuses} tasks={tasks} onToggle={onToggle} onMove={moveTask} />
       )}
 
       <Fab onPress={newTask} label="Nueva tarea" bottom={insets.bottom + SPACING.lg} />
@@ -279,52 +268,5 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontSize: FONT_SIZE.body,
     fontFamily: FONT.medium,
-  },
-  board: {
-    gap: SPACING.sm,
-    padding: SPACING.md,
-    paddingBottom: 96,
-  },
-  column: {
-    width: 290,
-    padding: SPACING.sm,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surfaceDeep,
-  },
-  columnHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: SPACING.xs,
-    paddingBottom: SPACING.sm,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  columnTitle: {
-    flex: 1,
-    color: COLORS.text,
-    fontSize: FONT_SIZE.small,
-    fontFamily: FONT.semibold,
-  },
-  columnCount: {
-    color: COLORS.textSubtle,
-    fontSize: FONT_SIZE.small,
-    fontFamily: FONT.medium,
-    fontVariant: ['tabular-nums'],
-  },
-  columnBody: {
-    gap: 8,
-  },
-  columnEmpty: {
-    paddingVertical: SPACING.lg,
-    textAlign: 'center',
-    color: COLORS.textSubtle,
-    fontSize: FONT_SIZE.small,
-    fontFamily: FONT.regular,
   },
 });
