@@ -145,22 +145,6 @@ function ChipsSkeleton({ options }) {
   );
 }
 
-// Hoy: tareas generales (solo título) y de proyectos (estado + proyecto)
-export function TaskListSkeleton() {
-  return (
-    <Screen>
-      <TaskGroupSkeleton title="Generales" rows={[{ title: 'Lavar la ropa' }, { title: 'Pagar el internet' }]} />
-      <TaskGroupSkeleton
-        title="Proyectos"
-        rows={[
-          { title: 'Revisar UI a detalle', meta: [['dot', 'Sin iniciar'], ['icon', 'Proyecto']] },
-          { title: 'Esqueleton vista imágenes', meta: [['dot', 'En proceso'], ['icon', 'Proyecto']] },
-        ]}
-      />
-    </Screen>
-  );
-}
-
 // Generales: Pendientes (con fecha)
 export function GeneralTasksSkeleton() {
   return (
@@ -193,28 +177,6 @@ export function CompletedTasksSkeleton() {
           <TaskRowSkeleton key={row.title} {...row} done isLast={i === rows.length - 1} />
         ))}
       </View>
-    </Screen>
-  );
-}
-
-// Finalizadas hoy: generales y de proyectos con el círculo relleno
-export function DoneTodaySkeleton() {
-  return (
-    <Screen>
-      <TaskGroupSkeleton
-        title="Generales"
-        rows={[
-          { title: 'Lavar la ropa', meta: [['icon', 'Hoy']], done: true },
-          { title: 'Pagar el internet', meta: [['icon', 'Sin fecha']], done: true },
-        ]}
-      />
-      <TaskGroupSkeleton
-        title="Proyectos"
-        rows={[
-          { title: 'Revisar UI a detalle', meta: [['icon', 'Hoy'], ['icon', 'Proyecto']], done: true },
-          { title: 'Conectar la API', meta: [['icon', 'Ayer'], ['icon', 'Proyecto']], done: true },
-        ]}
-      />
     </Screen>
   );
 }
@@ -302,7 +264,7 @@ export function ProjectDetailSkeleton() {
 }
 
 // Formulario de tarea con los mismos campos que mostrará según cómo se abrió
-export function TaskFormSkeleton({ isNew, destination, inProject, lockToday }) {
+export function TaskFormSkeleton({ isNew, inProject }) {
   return (
     <Screen>
       <View style={styles.form}>
@@ -312,11 +274,6 @@ export function TaskFormSkeleton({ isNew, destination, inProject, lockToday }) {
         <FieldSkeleton label="Notas">
           <View style={[styles.input, styles.inputMultiline]} />
         </FieldSkeleton>
-        {destination && (
-          <FieldSkeleton label="Pertenece a">
-            <SegmentedSkeleton />
-          </FieldSkeleton>
-        )}
         {inProject && (
           <FieldSkeleton label="Proyecto">
             <View style={styles.locked} />
@@ -331,7 +288,7 @@ export function TaskFormSkeleton({ isNew, destination, inProject, lockToday }) {
           <ChipsSkeleton options={PRIORITY_CHIPS} />
         </FieldSkeleton>
         <FieldSkeleton label="Fecha límite">
-          {lockToday ? <View style={styles.locked} /> : <ChipsSkeleton options={DATE_CHIPS} />}
+          <ChipsSkeleton options={DATE_CHIPS} />
         </FieldSkeleton>
         <View style={styles.actions}>
           <View style={styles.button} />

@@ -1,35 +1,26 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { createTask, getProjects, getSections, getStatuses, getTask, today, updateTask } from '@/lib/api';
+import { createTask, getProjects, getSections, getStatuses, getTask, updateTask } from '@/lib/api';
 import { showMessage } from '@/lib/dialogs';
 import { confirmDeleteTask } from '@/features/tasks/taskActions';
 import FormScreen from '@/components/FormScreen';
 import { TaskFormSkeleton } from '@/components/Skeletons';
 import DatePicker from '@/components/ui/DatePicker';
-import { Button, Chips, Field, FieldGroup, LockedValue, Segmented } from '@/components/ui';
-import { longToday } from '@/lib/format';
+import { Button, Chips, Field, FieldGroup, LockedValue } from '@/components/ui';
 import { PRIORITIES, SPACING } from '@/constants/theme';
 
-// Una tarea es general (sin proyecto) o pertenece a un proyecto
-const DESTINATIONS = [
-  { value: 'general', label: 'General', icon: 'file-tray-outline' },
-  { value: 'proyecto', label: 'Proyecto', icon: 'folder-outline' },
-];
-
-// /tarea/nueva?projectId=..&sectionId=..&hoy=1&general=1  → crear
-// /tarea/<id>                                   → editar
+// /tarea/nueva?projectId=..&sectionId=..  → crear
+// /tarea/<id>                             → editar
 export default function TareaForm() {
-  const { id, projectId, sectionId, hoy, general } = useLocalSearchParams();
+  const { id, projectId, sectionId } = useLocalSearchParams();
   const isNew = id === 'nueva';
-  // Creada desde la pestaña Hoy: la fecha límite queda fija en hoy
-  const lockToday = isNew && !!hoy;
 
   const [form, setForm] = useState({
     title: '',
     description: '',
     priority: 2,
-    due_date: hoy ? today() : '',
+    due_date: '',
     project_id: projectId ?? null,
     section_id: sectionId ?? null,
     status_id: null,
@@ -39,7 +30,6 @@ export default function TareaForm() {
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  // Las tareas de proyecto no ofrecen la opción "General": se fija al cargar
   const [inProject, setInProject] = useState(!!projectId);
 
   useEffect(() => {
@@ -48,9 +38,12 @@ export default function TareaForm() {
       setStatuses(st);
       setProjects(pr);
       if (isNew) {
+        if (projectId) setSections(await getSections(projectId));
         setForm((f) => ({ ...f, status_id: st[0]?.id ?? null }));
       } else {
         const t = await getTask(id);
+        // Las secciones se cargan antes de mostrar el formulario para que no aparezcan después
+        if (t.project_id) setSections(await getSections(t.project_id));
         setInProject(!!t.project_id);
         setForm({
           title: t.title,
@@ -67,12 +60,6 @@ export default function TareaForm() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  // Al cambiar de proyecto, cargar sus secciones
-  useEffect(() => {
-    if (!form.project_id) return setSections([]);
-    getSections(form.project_id).then(setSections);
-  }, [form.project_id]);
-
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
   const currentProject = projects.find((p) => p.id === form.project_id);
 
@@ -82,7 +69,7 @@ export default function TareaForm() {
       ...form,
       title: form.title.trim(),
       description: form.description.trim() || null,
-      due_date: lockToday ? today() : form.due_date || null,
+      due_date: form.due_date || null,
     };
     try {
       if (isNew) await createTask(values);
@@ -102,14 +89,7 @@ export default function TareaForm() {
     <FormScreen
       title={isNew ? 'Nueva tarea' : 'Editar tarea'}
       loading={loading}
-      skeleton={
-        <TaskFormSkeleton
-          isNew={isNew}
-          destination={isNew && !projectId && !general}
-          inProject={!!projectId}
-          lockToday={lockToday}
-        />
-      }
+      skeleton={<TaskFormSkeleton isNew={isNew} inProject={!!projectId} />}
     >
       <Field
         label="Título"
@@ -126,40 +106,9 @@ export default function TareaForm() {
         multiline
       />
 
-      {isNew && !inProject && !general && projects.length > 0 && (
-        <FieldGroup label="Pertenece a">
-          <Segmented
-            options={DESTINATIONS}
-            value={form.project_id ? 'proyecto' : 'general'}
-            onChange={(v) =>
-              setForm((f) => {
-                if (v === 'proyecto') return { ...f, project_id: f.project_id ?? projects[0].id, section_id: null };
-                // Al pasar a General, un estado intermedio (En proceso) vuelve a "Sin iniciar"
-                const isDone = statuses.find((s) => s.id === f.status_id)?.is_done;
-                return {
-                  ...f,
-                  project_id: null,
-                  section_id: null,
-                  status_id: isDone ? f.status_id : (statuses[0]?.id ?? null),
-                };
-              })
-            }
-          />
-        </FieldGroup>
-      )}
-
-      {!!form.project_id && (
+      {inProject && (
         <FieldGroup label="Proyecto">
-          {inProject ? (
-            // Tarea del proyecto en el que estamos: el proyecto queda fijo
-            <LockedValue icon="folder" label={currentProject?.name ?? ''} color={currentProject?.color} />
-          ) : (
-            <Chips
-              options={projects.map((p) => ({ value: p.id, label: p.name, color: p.color, icon: 'folder-outline' }))}
-              value={form.project_id}
-              onChange={(v) => setForm((f) => ({ ...f, project_id: v, section_id: null }))}
-            />
-          )}
+          <LockedValue icon="folder" label={currentProject?.name ?? ''} color={currentProject?.color} />
         </FieldGroup>
       )}
 
@@ -199,11 +148,7 @@ export default function TareaForm() {
       </FieldGroup>
 
       <FieldGroup label="Fecha límite">
-        {lockToday ? (
-          <LockedValue icon="today" label="Hoy" detail={longToday()} />
-        ) : (
-          <DatePicker value={form.due_date} onChange={set('due_date')} />
-        )}
+        <DatePicker value={form.due_date} onChange={set('due_date')} />
       </FieldGroup>
 
       <View style={styles.actions}>

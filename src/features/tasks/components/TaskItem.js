@@ -21,7 +21,7 @@ function Meta({ icon, color = COLORS.textMuted, dot, children }) {
   );
 }
 
-// Fondo que aparece detrás de la fila al deslizar (Editar a la izquierda, Eliminar a la derecha)
+// Fondo que aparece detrás de la fila al deslizar a la izquierda (Eliminar)
 function SwipePanel({ icon, label, color }) {
   return (
     <View style={[styles.panel, { backgroundColor: color }]}>
@@ -34,14 +34,12 @@ function SwipePanel({ icon, label, color }) {
 const SWIPE_DISTANCE = 96;
 
 // Fila de tarea. Dentro de un TaskGroup (con separador) o suelta como tarjeta (card).
-// En listas: deslizar a la derecha edita y a la izquierda elimina; onChanged recarga la lista.
+// En listas: deslizar a la izquierda elimina; onChanged recarga la lista.
 export default function TaskItem({
   task,
   onToggle,
-  onLongPress,
   onChanged,
   showProject = false,
-  showDue = true,
   card = false,
   isLast,
 }) {
@@ -54,13 +52,13 @@ export default function TaskItem({
   const dueColor = overdue ? COLORS.danger : task.due_date === t0 && !done ? COLORS.primary : COLORS.textMuted;
   const priority = PRIORITIES[task.priority] ?? PRIORITIES[2];
 
-  const edit = () => router.push(`/tarea/${task.id}`);
+  // projectId permite al esqueleto del formulario mostrar los campos de proyecto
+  const edit = () => router.push(task.project_id ? `/tarea/${task.id}?projectId=${task.project_id}` : `/tarea/${task.id}`);
 
   const row = (
     <Pressable
       style={({ pressed }) => [styles.row, card && styles.card, pressed && styles.pressed]}
       onPress={edit}
-      onLongPress={onLongPress ? () => onLongPress(task) : undefined}
       accessibilityRole="button"
       accessibilityLabel={task.title}
     >
@@ -93,11 +91,9 @@ export default function TaskItem({
         <View style={styles.meta}>
           {/* Las tareas generales no usan estados: solo pendiente / hecha */}
           {task.status && !done && task.project_id && <Meta dot={task.status.color}>{task.status.name}</Meta>}
-          {showDue && (
-            <Meta icon="calendar-clear-outline" color={dueColor}>
-              {task.due_date ? formatDue(task.due_date) : 'Sin fecha'}
-            </Meta>
-          )}
+          <Meta icon="calendar-clear-outline" color={dueColor}>
+            {task.due_date ? formatDue(task.due_date) : 'Sin fecha'}
+          </Meta>
           {showProject && task.project && (
             <Meta icon="folder-outline" color={task.project.color}>
               {task.project.name}
@@ -113,10 +109,9 @@ export default function TaskItem({
   if (card) return row;
 
   // La acción se ejecuta al completar el deslizamiento; la fila vuelve a su sitio
-  const onSwipe = async (direction) => {
+  const onSwipe = async () => {
     swipeRef.current?.close();
-    if (direction === 'right') edit();
-    else if (await confirmDeleteTask(task)) onChanged?.();
+    if (await confirmDeleteTask(task)) onChanged?.();
   };
 
   return (
@@ -125,11 +120,8 @@ export default function TaskItem({
       friction={1.5}
       dragOffsetFromLeft={30}
       dragOffsetFromRight={-30}
-      leftThreshold={SWIPE_DISTANCE * 0.6}
       rightThreshold={SWIPE_DISTANCE * 0.6}
-      overshootLeft={false}
       overshootRight={false}
-      renderLeftActions={() => <SwipePanel icon="create-outline" label="Editar" color={COLORS.primaryStrong} />}
       renderRightActions={() => <SwipePanel icon="trash-outline" label="Eliminar" color={COLORS.dangerStrong} />}
       onSwipeableOpen={onSwipe}
       containerStyle={!isLast && listStyles.divider}
