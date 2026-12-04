@@ -1,85 +1,54 @@
 import { router } from 'expo-router';
-import { getStatuses, getTodayTasks, toggleTaskDone, today } from '@/lib/api';
+import { getGeneralTasks, getStatuses, toggleTaskDone } from '@/lib/api';
 import { useData } from '@/lib/useData';
-import { longToday } from '@/lib/format';
 import TabScreen from '@/components/TabScreen';
-import { TaskListSkeleton } from '@/components/Skeletons';
+import { GeneralTasksSkeleton } from '@/components/Skeletons';
 import StateMessage from '@/components/ui/StateMessage';
 import { IconButton } from '@/components/ui';
 import { TaskGroup } from '@/features/tasks/components/TaskItem';
-import { COLORS } from '@/constants/theme';
 
-export default function Hoy() {
+export default function Generales() {
   const { data, loading, refreshing, refresh, reload } = useData(async () => {
-    const [tasks, statuses] = await Promise.all([getTodayTasks(), getStatuses()]);
+    const [tasks, statuses] = await Promise.all([getGeneralTasks(), getStatuses()]);
     return { tasks, statuses };
   });
 
-  const create = () => router.push('/tarea/nueva?hoy=1');
+  const create = () => router.push('/tarea/nueva');
   const onToggle = async (task) => {
     await toggleTaskDone(task, data.statuses);
     reload();
   };
 
   const tasks = data?.tasks ?? [];
-  const t0 = today();
-  const overdue = tasks.filter((t) => t.due_date < t0);
-  const dueToday = tasks.filter((t) => t.due_date === t0);
-  const todayGeneral = dueToday.filter((t) => !t.project_id);
-  const todayProjects = dueToday.filter((t) => t.project_id);
+  const pending = tasks.filter((t) => !t.completed_at);
 
   return (
     <TabScreen
-      title="Hoy"
-      subtitle={longToday()}
+      title="Generales"
+      subtitle="Tus tareas del día a día"
       headerRight={
-        <IconButton icon="checkmark-done-outline" label="Finalizadas hoy" onPress={() => router.push('/finalizadas')} />
+        <IconButton icon="checkmark-done-outline" label="Completadas" onPress={() => router.push('/completadas')} />
       }
       loading={loading}
-      skeleton={<TaskListSkeleton />}
+      skeleton={<GeneralTasksSkeleton />}
       refreshing={refreshing}
       onRefresh={refresh}
       onCreate={create}
-      createLabel="Nueva tarea para hoy"
+      createLabel="Nueva tarea"
     >
       {tasks.length === 0 ? (
         <StateMessage
-          icon="sunny-outline"
+          icon="file-tray-outline"
+          title="Bandeja vacía"
+          message="Recados, pendientes e ideas del día a día. Toca + para agregar una."
+        />
+      ) : pending.length === 0 ? (
+        <StateMessage
+          icon="checkmark-done-outline"
           title="Todo al día"
-          message="No tienes tareas para hoy ni atrasadas. Toca + para agregar una."
         />
       ) : (
-        <>
-          {overdue.length > 0 && (
-            <TaskGroup
-              title="Atrasadas"
-              color={COLORS.danger}
-              tasks={overdue}
-              onToggle={onToggle}
-              onChanged={reload}
-              showProject
-            />
-          )}
-          {todayGeneral.length > 0 && (
-            <TaskGroup
-              title="Generales"
-              tasks={todayGeneral}
-              onToggle={onToggle}
-              onChanged={reload}
-              showDue={false}
-            />
-          )}
-          {todayProjects.length > 0 && (
-            <TaskGroup
-              title="Proyectos"
-              tasks={todayProjects}
-              onToggle={onToggle}
-              onChanged={reload}
-              showProject
-              showDue={false}
-            />
-          )}
-        </>
+        <TaskGroup title="Pendientes" tasks={pending} onToggle={onToggle} onChanged={reload} />
       )}
     </TabScreen>
   );

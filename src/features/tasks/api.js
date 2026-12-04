@@ -1,6 +1,5 @@
 import { addDoc, deleteDoc, getDoc, getDocs, query, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { parseYmd, today } from '@/lib/dates';
 import { DEFAULT_STATUSES, TASK_FIELDS, by, nextToggleStatus, pick, withRelations } from '@/lib/util';
 import { col, getRow, now, ref, rows } from '@/lib/firestore';
 import { activeProjects } from '@/features/projects/api';
@@ -25,26 +24,13 @@ async function isDoneStatus(statusId) {
 }
 
 // ---------- Tareas ----------
-async function tasksWhere(field, value, op = '==') {
+async function tasksWhere(field, value) {
   const [tasks, statuses, projects] = await Promise.all([
-    getDocs(query(col('tasks'), where(field, op, value))),
+    getDocs(query(col('tasks'), where(field, '==', value))),
     getStatuses(),
     activeProjects(),
   ]);
   return rows(tasks).map((t) => withRelations(t, statuses, projects));
-}
-
-export async function getTodayTasks() {
-  // Vencen hoy o están atrasadas y no están terminadas
-  const t0 = today();
-  return (await tasksWhere('completed_at', null))
-    .filter((t) => t.due_date && t.due_date <= t0)
-    .sort(by('due_date', 'priority'));
-}
-
-// Terminadas desde el inicio del día local (completed_at es ISO)
-export async function getDoneTodayTasks() {
-  return (await tasksWhere('completed_at', parseYmd(today()).toISOString(), '>=')).sort(by('completed_at'));
 }
 
 export async function getGeneralTasks() {

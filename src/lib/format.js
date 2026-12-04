@@ -21,12 +21,6 @@ const parse = parseYmd;
 
 const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// "Domingo, 29 de noviembre"
-export function longToday() {
-  const d = new Date();
-  return capitalize(`${DAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS_LONG[d.getMonth()]}`);
-}
-
 // Fecha límite relativa: Hoy, Mañana, Ayer, "Hace 3 días", "lun 2 dic"
 export function formatDue(ymd) {
   if (!ymd) return null;

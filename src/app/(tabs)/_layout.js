@@ -5,8 +5,7 @@ import { COLORS, FONT } from '@/constants/theme';
 import { useIsWide } from '@/lib/layout';
 
 const TAB_ICONS = {
-  index: ['today', 'today-outline'],
-  generales: ['file-tray', 'file-tray-outline'],
+  index: ['file-tray', 'file-tray-outline'],
   proyectos: ['folder', 'folder-outline'],
   ajustes: ['settings', 'settings-outline'],
 };
@@ -46,8 +45,7 @@ export default function TabsLayout() {
             },
       })}
     >
-      <Tabs.Screen name="index" options={{ title: 'Hoy' }} />
-      <Tabs.Screen name="generales" options={{ title: 'Generales' }} />
+      <Tabs.Screen name="index" options={{ title: 'Generales' }} />
       <Tabs.Screen name="proyectos" options={{ title: 'Proyectos' }} />
       <Tabs.Screen name="ajustes" options={{ title: 'Ajustes' }} />
     </Tabs>
