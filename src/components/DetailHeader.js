@@ -11,9 +11,13 @@ export default function DetailHeader({ title, onBack, close = false, right }) {
     <View style={styles.header}>
       <View style={[styles.inner, contentWidth]}>
         <IconButton icon={close ? 'close' : 'arrow-back'} label={close ? 'Cerrar' : 'Volver'} onPress={back} />
-        <Text style={styles.title} numberOfLines={1}>
-          {title}
-        </Text>
+        {typeof title === 'string' ? (
+          <Text style={styles.title} numberOfLines={1}>
+            {title}
+          </Text>
+        ) : (
+          <View style={styles.titleSlot}>{title}</View>
+        )}
         <View style={styles.side}>{right}</View>
       </View>
     </View>
@@ -39,6 +43,9 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: FONT_SIZE.title,
     fontFamily: FONT.semibold,
+  },
+  titleSlot: {
+    flex: 1,
   },
   side: {
     minWidth: 34,

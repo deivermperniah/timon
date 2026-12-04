@@ -1,17 +1,17 @@
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ScreenHeader from './ScreenHeader';
-import { Fab, Loading } from '@/components/ui';
+import { Fab } from '@/components/ui';
 import { COLORS, REFRESH_CONTROL_THEME, SPACING } from '@/constants/theme';
 import { contentWidth } from '@/lib/layout';
 
 // Estructura común de las pestañas: encabezado, contenido desplazable y botón de crear
-export default function TabScreen({ title, subtitle, headerRight, loading, refreshing, onRefresh, onCreate, createLabel, children }) {
+export default function TabScreen({ title, subtitle, headerRight, loading, skeleton, refreshing, onRefresh, onCreate, createLabel, children }) {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <ScreenHeader title={title} subtitle={subtitle} right={headerRight} />
       {loading ? (
-        <Loading />
+        skeleton
       ) : (
         <ScrollView
           contentContainerStyle={[styles.content, onCreate && styles.withFab]}
@@ -23,7 +23,7 @@ export default function TabScreen({ title, subtitle, headerRight, loading, refre
           <View style={contentWidth}>{children}</View>
         </ScrollView>
       )}
-      {onCreate && !loading && <Fab onPress={onCreate} label={createLabel} />}
+      {onCreate && <Fab onPress={onCreate} label={createLabel} />}
     </SafeAreaView>
   );
 }

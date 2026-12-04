@@ -3,7 +3,9 @@ import { getStatuses, getTodayTasks, toggleTaskDone, today } from '@/lib/api';
 import { useData } from '@/lib/useData';
 import { longToday } from '@/lib/format';
 import TabScreen from '@/components/TabScreen';
+import { TaskListSkeleton } from '@/components/Skeletons';
 import StateMessage from '@/components/ui/StateMessage';
+import { IconButton } from '@/components/ui';
 import { TaskGroup } from '@/features/tasks/components/TaskItem';
 import { COLORS } from '@/constants/theme';
 
@@ -23,12 +25,18 @@ export default function Hoy() {
   const t0 = today();
   const overdue = tasks.filter((t) => t.due_date < t0);
   const dueToday = tasks.filter((t) => t.due_date === t0);
+  const todayGeneral = dueToday.filter((t) => !t.project_id);
+  const todayProjects = dueToday.filter((t) => t.project_id);
 
   return (
     <TabScreen
       title="Hoy"
       subtitle={longToday()}
+      headerRight={
+        <IconButton icon="checkmark-done-outline" label="Finalizadas hoy" onPress={() => router.push('/finalizadas')} />
+      }
       loading={loading}
+      skeleton={<TaskListSkeleton />}
       refreshing={refreshing}
       onRefresh={refresh}
       onCreate={create}
@@ -52,14 +60,23 @@ export default function Hoy() {
               showProject
             />
           )}
-          {dueToday.length > 0 && (
+          {todayGeneral.length > 0 && (
             <TaskGroup
-              title="Para hoy"
-              color={COLORS.primary}
-              tasks={dueToday}
+              title="Generales"
+              tasks={todayGeneral}
+              onToggle={onToggle}
+              onChanged={reload}
+              showDue={false}
+            />
+          )}
+          {todayProjects.length > 0 && (
+            <TaskGroup
+              title="Proyectos"
+              tasks={todayProjects}
               onToggle={onToggle}
               onChanged={reload}
               showProject
+              showDue={false}
             />
           )}
         </>

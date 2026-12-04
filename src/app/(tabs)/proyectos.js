@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { getProjects } from '@/lib/api';
 import { useData } from '@/lib/useData';
 import TabScreen from '@/components/TabScreen';
+import { ProjectListSkeleton } from '@/components/Skeletons';
 import StateMessage from '@/components/ui/StateMessage';
 import { COLORS, FONT, FONT_SIZE, RADIUS, SPACING, alpha } from '@/constants/theme';
 
@@ -55,6 +56,7 @@ export default function Proyectos() {
       title="Proyectos"
       subtitle="Organiza tu trabajo por proyectos"
       loading={loading}
+      skeleton={<ProjectListSkeleton />}
       refreshing={refreshing}
       onRefresh={refresh}
       onCreate={create}

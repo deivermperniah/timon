@@ -5,14 +5,6 @@ import { BUTTON, COLORS, FONT, FONT_SIZE, INPUT, RADIUS, SPACING, alpha } from '
 
 const pressed = ({ pressed: p }) => p && { opacity: 0.75 };
 
-export function Loading() {
-  return (
-    <View style={styles.loading}>
-      <ActivityIndicator color={COLORS.primary} size="large" />
-    </View>
-  );
-}
-
 const BUTTON_VARIANTS = {
   primary: { bg: COLORS.primary, fg: COLORS.onPrimary },
   secondary: { bg: COLORS.surfaceAlt, fg: COLORS.textSoft, border: COLORS.border },
@@ -225,12 +217,6 @@ export function GroupTitle({ title, count, color = COLORS.textMuted, right }) {
 }
 
 const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.background,
-  },
   button: {
     ...BUTTON,
   },

@@ -5,6 +5,7 @@ import { createTask, getProjects, getSections, getStatuses, getTask, today, upda
 import { showMessage } from '@/lib/dialogs';
 import { confirmDeleteTask } from '@/features/tasks/taskActions';
 import FormScreen from '@/components/FormScreen';
+import { TaskFormSkeleton } from '@/components/Skeletons';
 import DatePicker from '@/components/ui/DatePicker';
 import { Button, Chips, Field, FieldGroup, LockedValue, Segmented } from '@/components/ui';
 import { longToday } from '@/lib/format';
@@ -16,10 +17,10 @@ const DESTINATIONS = [
   { value: 'proyecto', label: 'Proyecto', icon: 'folder-outline' },
 ];
 
-// /tarea/nueva?projectId=..&sectionId=..&hoy=1  → crear
+// /tarea/nueva?projectId=..&sectionId=..&hoy=1&general=1  → crear
 // /tarea/<id>                                   → editar
 export default function TareaForm() {
-  const { id, projectId, sectionId, hoy } = useLocalSearchParams();
+  const { id, projectId, sectionId, hoy, general } = useLocalSearchParams();
   const isNew = id === 'nueva';
   // Creada desde la pestaña Hoy: la fecha límite queda fija en hoy
   const lockToday = isNew && !!hoy;
@@ -98,7 +99,18 @@ export default function TareaForm() {
   }
 
   return (
-    <FormScreen title={isNew ? 'Nueva tarea' : 'Editar tarea'} loading={loading}>
+    <FormScreen
+      title={isNew ? 'Nueva tarea' : 'Editar tarea'}
+      loading={loading}
+      skeleton={
+        <TaskFormSkeleton
+          isNew={isNew}
+          destination={isNew && !projectId && !general}
+          inProject={!!projectId}
+          lockToday={lockToday}
+        />
+      }
+    >
       <Field
         label="Título"
         value={form.title}
@@ -114,7 +126,7 @@ export default function TareaForm() {
         multiline
       />
 
-      {!inProject && projects.length > 0 && (
+      {isNew && !inProject && !general && projects.length > 0 && (
         <FieldGroup label="Pertenece a">
           <Segmented
             options={DESTINATIONS}
@@ -164,10 +176,9 @@ export default function TareaForm() {
 
       {/* Las tareas generales no usan estados: solo pendiente / hecha */}
       {!!form.project_id && (
-        <FieldGroup label="Estado" hint="Para finalizar la tarea, marca su círculo en la lista.">
+        <FieldGroup label="Estado">
           <Chips
-            // "Finalizado" no se elige aquí: se marca con el círculo de la lista o en el Kanban
-            options={statuses.map((s) => ({ value: s.id, label: s.name, color: s.color, disabled: s.is_done }))}
+            options={statuses.map((s) => ({ value: s.id, label: s.name, color: s.color }))}
             value={form.status_id}
             onChange={set('status_id')}
           />

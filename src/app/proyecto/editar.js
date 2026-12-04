@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { createProject, createSection, deleteProject, getProject, updateProject } from '@/lib/api';
 import { confirmAction, showMessage } from '@/lib/dialogs';
 import FormScreen from '@/components/FormScreen';
+import { ProjectFormSkeleton } from '@/components/Skeletons';
 import TagInput from '@/components/ui/TagInput';
 import { Button, Field, FieldGroup } from '@/components/ui';
 import { COLORS, PROJECT_COLORS, RADIUS, SPACING } from '@/constants/theme';
@@ -82,7 +83,7 @@ export default function EditarProyecto() {
   }
 
   return (
-    <FormScreen title={id ? 'Editar proyecto' : 'Nuevo proyecto'} loading={loading}>
+    <FormScreen title={id ? 'Editar proyecto' : 'Nuevo proyecto'} loading={loading} skeleton={<ProjectFormSkeleton />}>
       <Field
         label="Nombre"
         value={form.name}

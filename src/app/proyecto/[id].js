@@ -12,15 +12,15 @@ import {
   getStatuses,
   toggleTaskDone,
   updateSection,
-  updateTask,
 } from '@/lib/api';
 import { useData } from '@/lib/useData';
 import { confirmAction } from '@/lib/dialogs';
 import { plural } from '@/lib/format';
 import ActionSheet from '@/components/ui/ActionSheet';
 import DetailHeader from '@/components/DetailHeader';
+import { HeaderTitleSkeleton, ProjectDetailSkeleton } from '@/components/Skeletons';
 import TaskItem, { TaskGroup } from '@/features/tasks/components/TaskItem';
-import { Fab, IconButton, InlineEdit, Loading, Segmented } from '@/components/ui';
+import { Fab, IconButton, InlineEdit, Segmented } from '@/components/ui';
 import { COLORS, FONT, FONT_SIZE, RADIUS, SPACING } from '@/constants/theme';
 import { contentWidth } from '@/lib/layout';
 
@@ -48,11 +48,22 @@ export default function ProyectoDetalle() {
     return { project, sections, tasks, statuses };
   }, [id]);
 
-  if (loading || !data) return <Loading />;
+  const newTask = () => router.push(`/tarea/nueva?projectId=${id}`);
+  const editButton = (
+    <IconButton icon="create-outline" label="Editar proyecto" onPress={() => router.push(`/proyecto/editar?id=${id}`)} />
+  );
+
+  if (loading || !data) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+        <DetailHeader title={<HeaderTitleSkeleton />} right={editButton} />
+        <ProjectDetailSkeleton />
+        <Fab onPress={newTask} label="Nueva tarea" bottom={insets.bottom + SPACING.lg} />
+      </SafeAreaView>
+    );
+  }
   const { project, sections, tasks, statuses } = data;
   const doneCount = tasks.filter((t) => t.completed_at).length;
-
-  const newTask = () => router.push(`/tarea/nueva?projectId=${id}`);
 
   const onToggle = async (task) => {
     await toggleTaskDone(task, statuses);
@@ -83,27 +94,11 @@ export default function ProyectoDetalle() {
     reload();
   };
 
-  // Kanban: mantener presionada una tarea la pasa al siguiente estado
-  const advance = async (task) => {
-    const idx = statuses.findIndex((s) => s.id === task.status_id);
-    await updateTask(task.id, { status_id: statuses[(idx + 1) % statuses.length].id });
-    reload();
-  };
-
   const unsectioned = tasks.filter((t) => !t.section_id);
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <DetailHeader
-        title={project.name}
-        right={
-          <IconButton
-            icon="create-outline"
-            label="Editar proyecto"
-            onPress={() => router.push(`/proyecto/editar?id=${id}`)}
-          />
-        }
-      />
+      <DetailHeader title={project.name} right={editButton} />
 
       <View style={styles.toolbar}>
         <View style={[styles.toolbarInner, contentWidth]}>
@@ -195,7 +190,7 @@ export default function ProyectoDetalle() {
                 </View>
                 <ScrollView contentContainerStyle={styles.columnBody} showsVerticalScrollIndicator={false}>
                   {list.map((t) => (
-                    <TaskItem key={t.id} task={t} card onToggle={onToggle} onLongPress={advance} />
+                    <TaskItem key={t.id} task={t} card onToggle={onToggle} onLongPress={onToggle} />
                   ))}
                   {list.length === 0 && <Text style={styles.columnEmpty}>Sin tareas</Text>}
                 </ScrollView>
