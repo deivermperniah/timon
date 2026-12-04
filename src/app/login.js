@@ -28,6 +28,7 @@ const MODES = {
 
 export default function Login() {
   const [mode, setMode] = useState('login');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -36,6 +37,7 @@ export default function Login() {
   const copy = MODES[mode];
 
   const validate = () => {
+    if (mode === 'signup' && !name.trim()) return 'Escribe tu nombre.';
     if (!EMAIL_PATTERN.test(email.trim())) return 'Escribe un correo válido.';
     if (password.length < MIN_PASSWORD_LENGTH)
       return `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`;
@@ -48,7 +50,8 @@ export default function Login() {
     if (invalid) return;
     setBusy(true);
     try {
-      await (mode === 'login' ? signIn : signUp)(email.trim(), password);
+      if (mode === 'login') await signIn(email.trim(), password);
+      else await signUp(name.trim(), email.trim(), password);
       // El guard de app/_layout.js redirige al entrar
     } catch (e) {
       setError(e.message);
@@ -83,6 +86,18 @@ export default function Login() {
                 <Ionicons name="alert-circle" size={18} color={COLORS.danger} />
                 <Text style={styles.alertText}>{error}</Text>
               </View>
+            )}
+
+            {mode === 'signup' && (
+              <Field
+                label="Nombre"
+                placeholder="¿Cómo te llamas?"
+                value={name}
+                onChangeText={setName}
+                autoComplete="name"
+                textContentType="name"
+                editable={!busy}
+              />
             )}
 
             <Field

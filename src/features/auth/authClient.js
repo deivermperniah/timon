@@ -4,6 +4,7 @@ import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut as fbSignOut,
+  updateProfile,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 
@@ -32,12 +33,15 @@ export async function signIn(email, password) {
   }
 }
 
-export async function signUp(email, password) {
+export async function signUp(name, email, password) {
   try {
-    await createUserWithEmailAndPassword(auth, email, password);
+    const { user } = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(user, { displayName: name });
   } catch (e) {
     throw friendly(e);
   }
 }
+
+export const updateName = (name) => updateProfile(auth.currentUser, { displayName: name });
 
 export const signOut = () => fbSignOut(auth);
