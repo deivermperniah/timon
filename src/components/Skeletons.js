@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surfaceAlt,
   },
   hidden: {
-    color: 'transparent',
+    opacity: 0,
   },
   center: {
     alignSelf: 'center',
