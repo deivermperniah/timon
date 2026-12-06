@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { showMessage } from './dialogs';
+import { auth } from './firebase';
 
 // Carga datos cada vez que la pantalla gana foco (así se refresca al volver)
 export function useData(loader, deps = []) {
@@ -9,6 +10,7 @@ export function useData(loader, deps = []) {
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
+    if (!auth.currentUser) return;
     try {
       setData(await loader());
     } catch (e) {
