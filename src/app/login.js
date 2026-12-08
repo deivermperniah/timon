@@ -11,15 +11,13 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const MODES = {
   login: {
-    title: 'Bienvenido de nuevo',
-    subtitle: 'Inicia sesión para ver tus tareas.',
+    title: 'Iniciar sesión',
     submit: 'Iniciar sesión',
     switchPrompt: '¿No tienes cuenta? ',
     switchAction: 'Crea una',
   },
   signup: {
-    title: 'Crea tu cuenta',
-    subtitle: 'Organiza tus tareas y proyectos, sin anuncios.',
+    title: 'Crear cuenta',
     submit: 'Crear cuenta',
     switchPrompt: '¿Ya tienes cuenta? ',
     switchAction: 'Inicia sesión',
@@ -73,12 +71,7 @@ export default function Login() {
               <View style={styles.logo}>
                 <MaterialCommunityIcons name="ship-wheel" size={32} color={COLORS.primary} />
               </View>
-              <Text style={styles.appName}>Timón</Text>
-            </View>
-
-            <View style={styles.heading}>
               <Text style={styles.title}>{copy.title}</Text>
-              <Text style={styles.subtitle}>{copy.subtitle}</Text>
             </View>
 
             {!!error && (
@@ -90,7 +83,7 @@ export default function Login() {
 
             {mode === 'signup' && (
               <Field
-                label="Nombre"
+                label="Nombre *"
                 placeholder="¿Cómo te llamas?"
                 value={name}
                 onChangeText={setName}
@@ -101,7 +94,7 @@ export default function Login() {
             )}
 
             <Field
-              label="Correo electrónico"
+              label="Correo electrónico *"
               placeholder="tucorreo@ejemplo.com"
               value={email}
               onChangeText={setEmail}
@@ -115,8 +108,8 @@ export default function Login() {
 
             <View>
               <Field
-                label="Contraseña"
-                placeholder={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres`}
+                label="Contraseña *"
+                placeholder={showPassword ? '12345678' : '••••••••'}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
@@ -178,9 +171,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
   },
   brand: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: SPACING.md,
   },
   logo: {
     width: 52,
@@ -190,26 +182,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: alpha(COLORS.primary, 0.12),
   },
-  appName: {
-    color: COLORS.text,
-    fontSize: FONT_SIZE.heading,
-    fontFamily: FONT.bold,
-    letterSpacing: -0.3,
-  },
-  heading: {
-    gap: 4,
-    marginTop: SPACING.xs,
-  },
   title: {
     color: COLORS.text,
     fontSize: FONT_SIZE.display,
     fontFamily: FONT.bold,
     letterSpacing: -0.5,
-  },
-  subtitle: {
-    color: COLORS.textMuted,
-    fontSize: FONT_SIZE.small,
-    fontFamily: FONT.regular,
   },
   alert: {
     flexDirection: 'row',
