@@ -34,5 +34,10 @@ export function formatDue(ymd) {
   return d.getFullYear() === new Date().getFullYear() ? label : `${label} ${d.getFullYear()}`;
 }
 
+// "Domingo, 7 de diciembre"
+export function formatLongDate(d = new Date()) {
+  return capitalize(`${DAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS_LONG[d.getMonth()]}`);
+}
+
 // "1 tarea" / "3 tareas"
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;

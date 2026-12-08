@@ -162,6 +162,27 @@ export function GeneralTasksSkeleton() {
   );
 }
 
+// Inicio: contadores, tareas de hoy y progreso de proyectos
+export function DashboardSkeleton() {
+  return (
+    <Screen>
+      <View style={styles.stats}>
+        {Array.from({ length: 4 }, (_, i) => (
+          <View key={i} style={styles.stat} />
+        ))}
+      </View>
+      <TaskGroupSkeleton
+        title="Para hoy"
+        rows={[
+          { title: 'Lavar la ropa', meta: [['icon', 'Hoy']] },
+          { title: 'Pagar el internet', meta: [['icon', 'Ayer']] },
+        ]}
+      />
+      <TaskGroupSkeleton title="Próximos días" rows={[{ title: 'Comprar víveres', meta: [['icon', 'Mañana']] }]} />
+    </Screen>
+  );
+}
+
 // Completadas: una sola lista sin título, con el círculo relleno
 export function CompletedTasksSkeleton() {
   const rows = [
@@ -359,6 +380,21 @@ const styles = StyleSheet.create({
   },
   group: {
     marginBottom: SPACING.lg,
+  },
+  stats: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+    marginBottom: SPACING.lg,
+  },
+  stat: {
+    flexGrow: 1,
+    flexBasis: '45%',
+    height: 76,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   groupTitle: {
     flexDirection: 'row',

@@ -10,11 +10,11 @@ import {
   getProjectTasks,
   getSections,
   getStatuses,
-  toggleTaskDone,
   updateSection,
   updateTask,
 } from '@/lib/api';
 import { useData } from '@/lib/useData';
+import { toggleTaskNow } from '@/features/tasks/taskActions';
 import { confirmAction } from '@/lib/dialogs';
 import { plural } from '@/lib/format';
 import ActionSheet from '@/components/ui/ActionSheet';
@@ -40,7 +40,7 @@ export default function ProyectoDetalle() {
   // Sección cuyo menú (⋯) está abierto
   const [menuSection, setMenuSection] = useState(null);
 
-  const { data, loading, reload } = useData(async () => {
+  const { data, setData, loading, reload } = useData(async () => {
     const [project, sections, tasks, statuses] = await Promise.all([
       getProject(id),
       getSections(id),
@@ -67,10 +67,7 @@ export default function ProyectoDetalle() {
   const { project, sections, tasks, statuses } = data;
   const doneCount = tasks.filter((t) => t.completed_at).length;
 
-  const onToggle = async (task) => {
-    await toggleTaskDone(task, statuses);
-    reload();
-  };
+  const onToggle = (task) => toggleTaskNow(task, { data, setData, reload });
 
   // Kanban: soltar una tarjeta en otra columna cambia su estado
   const moveTask = async (task, statusId) => {

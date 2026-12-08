@@ -1,7 +1,8 @@
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getGeneralTasks, getStatuses, toggleTaskDone } from '@/lib/api';
+import { getGeneralTasks, getStatuses } from '@/lib/api';
 import { useData } from '@/lib/useData';
+import { toggleTaskNow } from '@/features/tasks/taskActions';
 import DetailHeader from '@/components/DetailHeader';
 import { CompletedTasksSkeleton } from '@/components/Skeletons';
 import StateMessage from '@/components/ui/StateMessage';
@@ -10,15 +11,12 @@ import { COLORS, REFRESH_CONTROL_THEME, SPACING } from '@/constants/theme';
 import { contentWidth } from '@/lib/layout';
 
 export default function Completadas() {
-  const { data, loading, refreshing, refresh, reload } = useData(async () => {
+  const { data, setData, loading, refreshing, refresh, reload } = useData(async () => {
     const [tasks, statuses] = await Promise.all([getGeneralTasks(), getStatuses()]);
     return { tasks, statuses };
   });
 
-  const onToggle = async (task) => {
-    await toggleTaskDone(task, data.statuses);
-    reload();
-  };
+  const onToggle = (task) => toggleTaskNow(task, { data, setData, reload });
 
   const done = (data?.tasks ?? []).filter((t) => t.completed_at);
 

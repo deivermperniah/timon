@@ -37,6 +37,15 @@ export async function getGeneralTasks() {
   return (await tasksWhere('project_id', null)).sort(by(['completed_at', true], 'priority', 'created_at'));
 }
 
+// Todas las tareas (generales y de proyectos activos), para el resumen de Inicio
+export async function getAllTasks() {
+  const [tasks, statuses, projects] = await Promise.all([getDocs(col('tasks')), getStatuses(), activeProjects()]);
+  return rows(tasks)
+    .map((t) => withRelations(t, statuses, projects))
+    .filter((t) => !t.project_id || t.project)
+    .sort(by('due_date', 'priority', 'created_at'));
+}
+
 export async function getProjectTasks(projectId) {
   return (await tasksWhere('project_id', projectId)).sort(by('position', 'created_at'));
 }
@@ -66,10 +75,11 @@ export async function createTask(values) {
 }
 
 export async function updateTask(id, values) {
-  const current = await getRow('tasks', id);
+  const [current, statuses] = await Promise.all([getRow('tasks', id), getStatuses()]);
   const changes = { ...pick(values, TASK_FIELDS), updated_at: now() };
   // completed_at se marca al pasar a un estado finalizado y se limpia al salir de él
-  const done = await isDoneStatus('status_id' in changes ? changes.status_id : current.status_id);
+  const statusId = 'status_id' in changes ? changes.status_id : current.status_id;
+  const done = !!statuses.find((s) => s.id === statusId)?.is_done;
   changes.completed_at = done ? current.completed_at ?? now() : null;
   await updateDoc(ref('tasks', id), changes);
   return { ...current, ...changes };

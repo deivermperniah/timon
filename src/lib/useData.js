@@ -33,5 +33,5 @@ export function useData(loader, deps = []) {
     load();
   };
 
-  return { data, loading, refreshing, refresh, reload: load };
+  return { data, setData, loading, refreshing, refresh, reload: load };
 }
