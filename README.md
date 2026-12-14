@@ -3,12 +3,12 @@
 React Native + Expo (SDK 58) + Expo Router + Firebase (Auth + Firestore). Sin anuncios.
 
 ## Funciones del MVP
-- **Hoy**: tareas que vencen hoy o están atrasadas (de proyectos y generales)
-- **Generales**: tareas sueltas que no pertenecen a ningún proyecto
+- **Inicio**: resumen con contadores (pendientes, vencidas, para hoy, completadas hoy), tareas para hoy, próximos 7 días y proyectos
+- **Generales**: tareas sueltas que no pertenecen a ningún proyecto, con acceso a las **Completadas**
 - **Proyectos**: con secciones (Frontend, Backend, Base de datos…) y vista **Lista** o **Kanban** por estado
 - Tareas con estado, prioridad (alta/media/baja), fecha límite, proyecto y sección
 - Estados por usuario: Sin iniciar, En proceso, Finalizado
-- **Ajustes**: cerrar sesión y versión de la app
+- **Ajustes**: editar tu nombre, cerrar sesión y versión de la app
 - Login con correo y contraseña
 
 ## Puesta en marcha
@@ -36,26 +36,30 @@ src/
   app/                    Rutas (Expo Router)
     _layout.js            Stack raíz + protección de sesión
     login.js              Inicio de sesión / registro
-    (tabs)/index.js       Hoy
+    (tabs)/index.js       Inicio (resumen)
     (tabs)/generales.js   Tareas generales
     (tabs)/proyectos.js   Lista de proyectos
     (tabs)/ajustes.js     Cuenta y aplicación
+    completadas.js        Tareas generales completadas
+    perfil.js             Editar nombre
     proyecto/[id].js      Detalle: secciones, lista / kanban
     proyecto/editar.js    Crear / editar proyecto
     tarea/[id].js         Crear (/tarea/nueva) / editar tarea
   components/ui/          Primitivos (botones, campos, chips, selector de fecha…)
   components/             Cabeceras y contenedores de pantalla
   features/auth/          Sesión: AuthProvider y login / registro / salir
-  features/projects/      Consultas de proyectos y secciones
-  features/tasks/         Consultas de estados y tareas, TaskItem
+  features/projects/      Consultas de proyectos y secciones, ProjectCard
+  features/tasks/         Consultas de estados y tareas, TaskItem, KanbanBoard
   lib/api.js              Punto de entrada de datos
   constants/              Tema y configuración de Firebase
 firestore.rules           Reglas de seguridad de Firestore
 ```
 
 ## Gestos
-- Tocar el círculo → marcar/desmarcar como finalizada
-- Mantener presionada una tarea en Kanban → pasa al siguiente estado
+- Tocar el círculo → en tareas generales, marcar/desmarcar como finalizada; en tareas de proyecto, pasar al siguiente estado
+- Tocar una tarea → editarla
+- Deslizar una tarea hacia la izquierda → eliminarla (pide confirmación; no aplica en Kanban)
+- Mantener presionada y arrastrar una tarjeta en Kanban a otra columna (en web basta con arrastrar) → cambia su estado
 - Botón `⋯` de una sección → renombrarla o eliminarla
 
 ## Siguientes pasos
