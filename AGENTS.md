@@ -52,14 +52,6 @@ No agregar el servidor MCP, estados personalizados, subtareas/etiquetas ni notif
 - Comprobar que el bundling no muestre errores y que `firestore.rules` siga limitando el acceso al dueño.
 - Si se toca la configuración de Firebase, revisar login, registro y cierre de sesión en Android y web.
 
-## Git y commits
-
-- Commits pequeños, uno por cambio, solo cuando el usuario lo pida.
-- Nunca hacer push, crear ramas ni reescribir el historial sin que se pida.
-- Formato: `<tipo>: <descripción breve en inglés, minúsculas, imperativo>`.
-- Tipos permitidos: feat, fix, style, refactor, chore, docs.
-- Máximo ~60 caracteres, sin punto final.
-
 ## Development
 
 ```bash
