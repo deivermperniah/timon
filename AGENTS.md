@@ -51,6 +51,8 @@ No agregar el servidor MCP, estados personalizados, subtareas/etiquetas ni notif
 - Probar el flujo afectado con `npx expo start -c` en Expo Go o en web (tecla `w`); no hay tests ni lint configurados.
 - Comprobar que el bundling no muestre errores y que `firestore.rules` siga limitando el acceso al dueño.
 - Si se toca la configuración de Firebase, revisar login, registro y cierre de sesión en Android y web.
+- Después de cada cambio, revisar el `README.md` y actualizarlo si ya no coincide con el código (funciones, estructura, comandos o variables de entorno).
+- Si se ejecuta un build para probar (o `npx expo export`), borrar después la carpeta generada (`dist/`).
 
 ## Development
 
